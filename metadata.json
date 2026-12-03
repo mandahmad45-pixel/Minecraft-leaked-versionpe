@@ -1,0 +1,6 @@
+{
+  "name": "Minecraft PE 0.9.0 Ocean Edition",
+  "description": "Classic Minecraft Pocket Edition 0.9.0 voxel sandbox with ocean swimming, sharks, tropical fish, coral reefs, and real-time multiplayer servers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

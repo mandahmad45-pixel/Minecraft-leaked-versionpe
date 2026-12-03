@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    background-color: #141a24;
+    font-family: 'Silkscreen', 'VT323', monospace;
+  }
+}
+
+.mc-font {
+  font-family: 'Silkscreen', monospace;
+}
+
+.mc-body-font {
+  font-family: 'VT323', monospace;
+}
+
+/* Classic Minecraft PE 0.9.0 stone beveled button */
+.mc-btn {
+  background-color: #7c7c7c;
+  color: #f4f4f4;
+  text-shadow: 2px 2px 0 #2b2b2b;
+  border-top: 3px solid #ababab;
+  border-left: 3px solid #ababab;
+  border-right: 3px solid #424242;
+  border-bottom: 4px solid #353535;
+  box-shadow: 0 0 0 2px #1b1b1b;
+  transition: transform 80ms ease, background-color 120ms ease;
+  cursor: pointer;
+}
+
+.mc-btn:hover:not(:disabled) {
+  background-color: #6a84a8;
+  border-top-color: #9cb8de;
+  border-left-color: #9cb8de;
+  border-right-color: #394a63;
+  border-bottom-color: #2c3a4f;
+  color: #ffffa0;
+}
+
+.mc-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.mc-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mc-btn-green {
+  background-color: #3b8526;
+  border-top-color: #62b846;
+  border-left-color: #62b846;
+  border-right-color: #214e14;
+  border-bottom-color: #193c0e;
+}
+
+.mc-btn-green:hover:not(:disabled) {
+  background-color: #469c2e;
+  border-top-color: #77d458;
+  border-left-color: #77d458;
+  color: #ffffff;
+}
+
+/* Classic MCPE 0.9.0 dark dirt backdrop */
+.mc-dirt-bg {
+  background-color: #2b1e16;
+  background-image:
+    linear-gradient(45deg, rgba(0, 0, 0, 0.24) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(0, 0, 0, 0.24) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.04) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.04) 75%);
+  background-size: 32px 32px;
+  background-position: 0 0, 0 16px, 16px -16px, -16px 0;
+}
+
+/* Classic MCPE 0.9.0 stone panel */
+.mc-panel {
+  background-color: #c6c6c6;
+  color: #2b2b2b;
+  border-top: 4px solid #ffffff;
+  border-left: 4px solid #ffffff;
+  border-right: 4px solid #555555;
+  border-bottom: 4px solid #555555;
+  box-shadow: 0 0 0 3px #181818;
+}
+
+.mc-slot {
+  background-color: #8b8b8b;
+  border-top: 2px solid #373737;
+  border-left: 2px solid #373737;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+
+.mc-slot-active {
+  background-color: #a8a8a8;
+  box-shadow: inset 0 0 0 2px #facc15, 0 0 0 2px #111111;
+}
+
+@keyframes splashPulse {
+  0%, 100% {
+    transform: rotate(-14deg) scale(1);
+  }
+  50% {
+    transform: rotate(-14deg) scale(1.07);
+  }
+}
+
+.mc-splash {
+  animation: splashPulse 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-splash {
+    animation: none;
+  }
+}

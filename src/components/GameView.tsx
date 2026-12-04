@@ -6,6 +6,7 @@ import {
   BlockId,
   DEFAULT_HOTBAR,
   PLACEABLE_BLOCKS,
+  WORLD_TYPE_OPTIONS,
   type BlockType,
   type CameraPerspective,
   type ChatMessage,
@@ -15,6 +16,7 @@ import {
   type ServerInfo,
   type SharkEntityState,
   type WorldConfig,
+  type WorldType,
 } from '../game/types.ts';
 import { OptionsModal } from './OptionsModal.tsx';
 import { SkinEditorModal } from './SkinEditorModal.tsx';
@@ -24,6 +26,7 @@ interface GameViewProps {
   server: ServerInfo | null;
   options: PlayerOptions;
   onUpdateOptions: (next: PlayerOptions) => void;
+  onUpdateWorld?: (next: WorldConfig) => void;
   onExit: () => void;
 }
 
@@ -33,7 +36,7 @@ const PERSPECTIVE_LABEL: Record<CameraPerspective, string> = {
   fourth: '4th Person',
 };
 
-export function GameView({ world, server, options, onUpdateOptions, onExit }: GameViewProps) {
+export function GameView({ world, server, options, onUpdateOptions, onUpdateWorld, onExit }: GameViewProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<MinecraftEngine | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
@@ -41,6 +44,7 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
   const dpadPointerRef = useRef<number | null>(null);
   const breakRepeatRef = useRef<number | null>(null);
   const placeRepeatRef = useRef<number | null>(null);
+  const attackRepeatRef = useRef<number | null>(null);
   const touchLookRef = useRef<{
     id: number;
     x: number;
@@ -58,9 +62,15 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
   const [dpadDir, setDpadDir] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [icons, setIcons] = useState<Record<number, string>>({});
   const [inventoryOpen, setInventoryOpen] = useState(false);
+  const [inventoryTab, setInventoryTab] = useState<'all' | 'blocks' | 'spawn_eggs'>('all');
   const [paused, setPaused] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   const [showSkinEditor, setShowSkinEditor] = useState(false);
+  const [showWorldEditor, setShowWorldEditor] = useState(false);
+  const [draftWorldName, setDraftWorldName] = useState(world.name);
+  const [draftWorldType, setDraftWorldType] = useState<WorldType>(world.worldType || 'normal');
+  const [draftGameMode, setDraftGameMode] = useState<GameMode>(world.gameMode);
+  const [draftFantasy, setDraftFantasy] = useState<boolean>(Boolean(world.fantasyMode || options.fantasyMode));
   const [damageFlash, setDamageFlash] = useState(false);
   const [fantasyOn, setFantasyOn] = useState(Boolean(world.fantasyMode || options.fantasyMode));
   const [perspective, setPerspective] = useState<CameraPerspective>('first');
@@ -92,6 +102,7 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
     targetBlockName: null,
     targetSharkHp: null,
     targetWardenHp: null,
+    targetMob: null,
     deathReason: null,
     pointerLocked: false,
   });
@@ -131,7 +142,7 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
   }, [options.skin]);
 
   useEffect(() => {
-    const anyModal = paused || inventoryOpen || chatOpen || showOptions || showSkinEditor;
+    const anyModal = paused || inventoryOpen || chatOpen || showOptions || showSkinEditor || showWorldEditor;
     engineRef.current?.setPaused(anyModal);
     if (anyModal) {
       if (breakRepeatRef.current) {
@@ -142,15 +153,20 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
         clearInterval(placeRepeatRef.current);
         placeRepeatRef.current = null;
       }
+      if (attackRepeatRef.current) {
+        clearInterval(attackRepeatRef.current);
+        attackRepeatRef.current = null;
+      }
       dpadPointerRef.current = null;
       setDpadDir({ x: 0, y: 0 });
     }
-  }, [paused, inventoryOpen, chatOpen, showOptions, showSkinEditor]);
+  }, [paused, inventoryOpen, chatOpen, showOptions, showSkinEditor, showWorldEditor]);
 
   useEffect(() => {
     return () => {
       if (breakRepeatRef.current) clearInterval(breakRepeatRef.current);
       if (placeRepeatRef.current) clearInterval(placeRepeatRef.current);
+      if (attackRepeatRef.current) clearInterval(attackRepeatRef.current);
     };
   }, []);
 
@@ -170,7 +186,7 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
       }
     };
     const onWheel = (e: WheelEvent) => {
-      if (paused || inventoryOpen || chatOpen || showSkinEditor) return;
+      if (paused || inventoryOpen || chatOpen || showSkinEditor || showWorldEditor) return;
       setHoldingHand(false);
       setSelectedSlot((prev) => (e.deltaY > 0 ? (prev + 1) % 9 : (prev + 8) % 9));
     };
@@ -180,7 +196,7 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('wheel', onWheel);
     };
-  }, [paused, inventoryOpen, chatOpen, showSkinEditor]);
+  }, [paused, inventoryOpen, chatOpen, showSkinEditor, showWorldEditor]);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -190,6 +206,7 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
     const engine = new MinecraftEngine(mount, {
       seed,
       gameMode,
+      worldType: world.worldType || 'normal',
       renderDistance: options.renderDistance,
       fov: options.fov,
       fantasyMode: initialFantasy,
@@ -209,6 +226,7 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
           setInventoryOpen(false);
           setChatOpen(false);
           setShowSkinEditor(false);
+          setShowWorldEditor(false);
           setPaused((p) => !p);
         },
         onBlockSet: (x, y, z, blockId) => {
@@ -328,7 +346,41 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
       engineRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seed, gameMode, isMultiplayer, server?.id]);
+  }, [seed, isMultiplayer, server?.id]);
+
+  const openWorldEditor = () => {
+    soundEngine.playClick();
+    engineRef.current?.exitPointerLock();
+    setDraftWorldName(world.name);
+    setDraftWorldType(world.worldType || 'normal');
+    setDraftGameMode(world.gameMode);
+    setDraftFantasy(fantasyOn);
+    setShowWorldEditor(true);
+  };
+
+  const applyWorldEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    soundEngine.playClick();
+    if (!isMultiplayer) {
+      const nextWorld: WorldConfig = {
+        ...world,
+        name: draftWorldName.trim() || world.name,
+        worldType: draftWorldType,
+        gameMode: draftGameMode,
+        fantasyMode: draftFantasy,
+      };
+      engineRef.current?.setWorldConfig({
+        worldType: draftWorldType,
+        fantasyMode: draftFantasy,
+        gameMode: draftGameMode,
+      });
+      setFantasyOn(draftFantasy);
+      onUpdateOptions({ ...options, fantasyMode: draftFantasy });
+      onUpdateWorld?.(nextWorld);
+    }
+    setShowWorldEditor(false);
+    setPaused(false);
+  };
 
   const toggleFantasy = () => {
     soundEngine.playClick();
@@ -336,6 +388,9 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
     setFantasyOn(next);
     engineRef.current?.setFantasyMode(next);
     onUpdateOptions({ ...options, fantasyMode: next });
+    if (!isMultiplayer) {
+      onUpdateWorld?.({ ...world, fantasyMode: next });
+    }
   };
 
   const cycleCam = () => {
@@ -374,7 +429,7 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
   );
 
   const handleTouchStart = (e: React.TouchEvent) => {
-    if (paused || inventoryOpen || chatOpen || showSkinEditor || hud.deathReason) return;
+    if (paused || inventoryOpen || chatOpen || showSkinEditor || showWorldEditor || hud.deathReason) return;
     if (touchLookRef.current === null && e.changedTouches.length > 0) {
       const t = e.changedTouches[0];
       touchLookRef.current = {
@@ -477,6 +532,23 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
     }
   };
 
+  const startHoldAttack = (e: React.PointerEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    engineRef.current?.triggerAttack();
+    if (attackRepeatRef.current) clearInterval(attackRepeatRef.current);
+    attackRepeatRef.current = window.setInterval(() => {
+      engineRef.current?.triggerAttack();
+    }, 320);
+  };
+
+  const stopHoldAttack = () => {
+    if (attackRepeatRef.current) {
+      clearInterval(attackRepeatRef.current);
+      attackRepeatRef.current = null;
+    }
+  };
+
   const heartsCount = Math.ceil(hud.health / 2);
   const bubblesCount = Math.ceil(hud.oxygen / 2);
   const recentChat = chatMessages.slice(-5);
@@ -530,6 +602,16 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
           >
             Pause
           </button>
+          {!isMultiplayer && (
+            <button
+              type="button"
+              onClick={openWorldEditor}
+              className="mc-btn px-3 py-1.5 text-xs whitespace-nowrap"
+              title="Edit World Type & Settings"
+            >
+              World
+            </button>
+          )}
           <button
             type="button"
             onClick={cycleCam}
@@ -686,7 +768,7 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
       )}
 
       {/* Mobile PE Touch D-Pad & Action Controls */}
-      {showTouchControls && !paused && !inventoryOpen && !chatOpen && !showSkinEditor && !hud.deathReason && (
+      {showTouchControls && !paused && !inventoryOpen && !chatOpen && !showSkinEditor && !showWorldEditor && !hud.deathReason && (
         <>
           {/* Left Side: Continuous Slide-Capable MCPE Cross D-Pad + Sprint */}
           <div
@@ -748,23 +830,35 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
             onTouchStart={(e) => e.stopPropagation()}
             className="fixed bottom-20 right-3 sm:right-5 z-30 flex flex-col gap-2 items-end pointer-events-auto touch-none select-none"
           >
-            {gameMode === 'creative' && (
+            <div className="flex gap-2 items-center">
               <button
                 type="button"
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  engineRef.current?.toggleFlying();
-                }}
-                className={`px-3 h-9 border-2 text-[11px] font-bold ${
-                  hud.isFlying
-                    ? 'bg-[#0284c7]/85 border-[#bae6fd] text-white'
-                    : 'bg-black/55 border-white/45 text-white'
-                }`}
+                onPointerDown={startHoldAttack}
+                onPointerUp={stopHoldAttack}
+                onPointerCancel={stopHoldAttack}
+                onPointerLeave={stopHoldAttack}
+                className="w-16 h-12 bg-[#991b1b]/90 border-2 border-[#fca5a5] text-[#fef08a] text-xs font-bold active:bg-[#ef4444]"
               >
-                {hud.isFlying ? 'Fly ON' : 'Fly OFF'}
+                Attack
               </button>
-            )}
+              {gameMode === 'creative' && (
+                <button
+                  type="button"
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    engineRef.current?.toggleFlying();
+                  }}
+                  className={`px-3 h-10 border-2 text-[11px] font-bold ${
+                    hud.isFlying
+                      ? 'bg-[#0284c7]/85 border-[#bae6fd] text-white'
+                      : 'bg-black/55 border-white/45 text-white'
+                  }`}
+                >
+                  {hud.isFlying ? 'Fly ON' : 'Fly OFF'}
+                </button>
+              )}
+            </div>
             <div className="flex gap-2">
               <button
                 type="button"
@@ -821,18 +915,43 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
         </>
       )}
 
+      {!showTouchControls && !paused && !inventoryOpen && !chatOpen && !showSkinEditor && !showWorldEditor && !hud.deathReason && (
+        <div
+          onMouseDown={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          className="fixed bottom-20 right-4 z-30 pointer-events-auto"
+        >
+          <button
+            type="button"
+            onPointerDown={startHoldAttack}
+            onPointerUp={stopHoldAttack}
+            onPointerCancel={stopHoldAttack}
+            onPointerLeave={stopHoldAttack}
+            title="Melee Attack (Q)"
+            className="px-3.5 py-2.5 bg-[#991b1b]/90 border-2 border-[#fca5a5] text-[#fef08a] text-xs font-bold active:bg-[#ef4444]"
+          >
+            Attack (Q)
+          </button>
+        </div>
+      )}
+
       {/* Bottom HUD */}
       <div
         onMouseDown={(e) => e.stopPropagation()}
         onTouchStart={(e) => e.stopPropagation()}
         className="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5 pointer-events-auto"
       >
-        {(hud.targetWardenHp !== null || hud.targetSharkHp !== null || hud.targetBlockName) && (
-          <div className="bg-black/60 px-2.5 py-0.5 text-[11px] text-white">
-            {hud.targetWardenHp !== null ? (
-              <span className="text-[#67e8f9]">Warden HP: {hud.targetWardenHp}/60 (Click to attack!)</span>
+        {(hud.targetMob !== null || hud.targetWardenHp !== null || hud.targetSharkHp !== null || hud.targetBlockName) && (
+          <div className="bg-black/65 px-2.5 py-0.5 text-[11px] text-white">
+            {hud.targetMob !== null ? (
+              <span className={hud.targetMob.hostile ? 'text-[#f87171] font-bold' : 'text-[#fde047]'}>
+                {hud.targetMob.name} HP: {hud.targetMob.hp}/{hud.targetMob.maxHp}
+                {hud.targetMob.hostile ? ' · ANGRY!' : ' (Attack!)'}
+              </span>
+            ) : hud.targetWardenHp !== null ? (
+              <span className="text-[#67e8f9]">Warden HP: {hud.targetWardenHp}/60 (Attack!)</span>
             ) : hud.targetSharkHp !== null ? (
-              <span className="text-[#fca5a5]">Shark HP: {hud.targetSharkHp}/20 (Click to attack!)</span>
+              <span className="text-[#fca5a5]">Shark HP: {hud.targetSharkHp}/20 (Attack!)</span>
             ) : (
               <span>{hud.targetBlockName}</span>
             )}
@@ -935,24 +1054,67 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
       {inventoryOpen && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/65 p-4">
           <div className="w-full max-w-2xl mc-panel p-4 flex flex-col gap-3 max-h-[85vh]">
-            <div className="flex items-center justify-between border-b-2 border-[#7b7b7b] pb-2">
-              <h2 className="text-base font-bold text-[#1e1e1e]">
-                Select Block for Slot {selectedSlot + 1}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#7b7b7b] pb-2">
+              <h2 className="text-base font-bold text-[#1e1e1e] whitespace-nowrap">
+                Select Item for Slot {selectedSlot + 1}
               </h2>
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  setInventoryOpen(false);
-                }}
-                className="mc-btn px-3 py-1 text-xs"
-              >
-                Close
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setInventoryTab('all');
+                  }}
+                  className={`mc-btn px-2.5 py-1 text-[11px] whitespace-nowrap ${
+                    inventoryTab === 'all' ? 'mc-btn-green' : ''
+                  }`}
+                >
+                  All
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setInventoryTab('blocks');
+                  }}
+                  className={`mc-btn px-2.5 py-1 text-[11px] whitespace-nowrap ${
+                    inventoryTab === 'blocks' ? 'mc-btn-green' : ''
+                  }`}
+                >
+                  Blocks
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setInventoryTab('spawn_eggs');
+                  }}
+                  className={`mc-btn px-2.5 py-1 text-[11px] whitespace-nowrap ${
+                    inventoryTab === 'spawn_eggs' ? 'mc-btn-green' : ''
+                  }`}
+                >
+                  Spawn Eggs
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setInventoryOpen(false);
+                  }}
+                  className="mc-btn px-3 py-1 text-xs whitespace-nowrap ml-1"
+                >
+                  Close
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 overflow-y-auto p-1">
-              {PLACEABLE_BLOCKS.map((bid) => (
+              {PLACEABLE_BLOCKS.filter((bid) => {
+                const isEgg = BLOCK_DEFS[bid].category === 'spawn_egg';
+                if (inventoryTab === 'spawn_eggs') return isEgg;
+                if (inventoryTab === 'blocks') return !isEgg;
+                return true;
+              }).map((bid) => (
                 <button
                   key={bid}
                   type="button"
@@ -1017,7 +1179,7 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
         </div>
       )}
 
-      {paused && !showOptions && !showSkinEditor && !hud.deathReason && (
+      {paused && !showOptions && !showSkinEditor && !showWorldEditor && !hud.deathReason && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/65 p-4">
           <div className="w-full max-w-sm mc-panel p-5 flex flex-col gap-3">
             <h2 className="text-lg font-bold text-center text-[#1f1f1f]">Game Menu</h2>
@@ -1031,17 +1193,26 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
                 soundEngine.playClick();
                 setPaused(false);
               }}
-              className="mc-btn mc-btn-green py-2.5 text-sm"
+              className="mc-btn mc-btn-green py-2.5 text-sm whitespace-nowrap"
             >
               Back to Game
             </button>
+            {!isMultiplayer && (
+              <button
+                type="button"
+                onClick={openWorldEditor}
+                className="mc-btn py-2.5 text-sm whitespace-nowrap"
+              >
+                Edit World
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
                 soundEngine.playClick();
                 setShowSkinEditor(true);
               }}
-              className="mc-btn py-2.5 text-sm"
+              className="mc-btn py-2.5 text-sm whitespace-nowrap"
             >
               Skin &amp; Entity Editor
             </button>
@@ -1051,7 +1222,7 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
                 soundEngine.playClick();
                 setShowOptions(true);
               }}
-              className="mc-btn py-2.5 text-sm"
+              className="mc-btn py-2.5 text-sm whitespace-nowrap"
             >
               Options
             </button>
@@ -1061,11 +1232,112 @@ export function GameView({ world, server, options, onUpdateOptions, onExit }: Ga
                 soundEngine.playClick();
                 onExit();
               }}
-              className="mc-btn py-2.5 text-sm"
+              className="mc-btn py-2.5 text-sm whitespace-nowrap"
             >
               {server ? 'Disconnect' : 'Quit to Title'}
             </button>
           </div>
+        </div>
+      )}
+
+      {showWorldEditor && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 overflow-y-auto">
+          <form onSubmit={applyWorldEdit} className="w-full max-w-lg mc-panel p-5 flex flex-col gap-3.5 my-auto">
+            <div className="flex items-center justify-between gap-2 border-b-2 border-[#7b7b7b] pb-2">
+              <h2 className="text-base font-bold text-[#1e1e1e] whitespace-nowrap">Edit World</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setShowWorldEditor(false);
+                }}
+                className="mc-btn px-3 py-1 text-xs whitespace-nowrap"
+              >
+                Close
+              </button>
+            </div>
+
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-bold text-[#222]">World Name</span>
+              <input
+                type="text"
+                maxLength={28}
+                value={draftWorldName}
+                onChange={(e) => setDraftWorldName(e.target.value)}
+                className="bg-[#212121] text-white px-3 py-1.5 border-2 border-[#555] outline-none focus:border-[#facc15] mc-body-font text-xl"
+              />
+            </label>
+
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-bold text-[#222]">World Type</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {WORLD_TYPE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setDraftWorldType(opt.id);
+                    }}
+                    className={`mc-btn px-3 py-2 text-left flex flex-col gap-0.5 ${
+                      draftWorldType === opt.id ? 'mc-btn-green' : ''
+                    } ${opt.id === 'aether' ? 'sm:col-span-2' : ''}`}
+                  >
+                    <span className="text-xs font-bold whitespace-nowrap">{opt.label}</span>
+                    <span className="text-[10px] opacity-85 leading-tight">{opt.description}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-bold text-[#222]">Game Mode</span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setDraftGameMode('survival');
+                  }}
+                  className={`mc-btn py-2 text-xs whitespace-nowrap ${
+                    draftGameMode === 'survival' ? 'mc-btn-green' : ''
+                  }`}
+                >
+                  Survival
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setDraftGameMode('creative');
+                  }}
+                  className={`mc-btn py-2 text-xs whitespace-nowrap ${
+                    draftGameMode === 'creative' ? 'mc-btn-green' : ''
+                  }`}
+                >
+                  Creative
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <span className="text-xs font-bold text-[#222]">Fantasy Mode</span>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setDraftFantasy((v) => !v);
+                }}
+                className={`mc-btn px-4 py-1.5 text-xs whitespace-nowrap ${draftFantasy ? 'mc-btn-green' : ''}`}
+              >
+                {draftFantasy ? 'Fantasy: ON' : 'Fantasy: OFF'}
+              </button>
+            </div>
+
+            <button type="submit" className="mc-btn mc-btn-green py-2.5 text-sm mt-1 whitespace-nowrap">
+              Save &amp; Apply World
+            </button>
+          </form>
         </div>
       )}
 

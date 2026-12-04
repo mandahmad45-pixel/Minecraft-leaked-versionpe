@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { BlockId, PLACEABLE_BLOCKS, type BlockType } from './types.ts';
+import { BLOCK_DEFS, BlockId, PLACEABLE_BLOCKS, type BlockType } from './types.ts';
 
-export const ATLAS_GRID = 10; // 10x10 = 100 tiles
+export const ATLAS_GRID = 11; // 11x11 = 121 tiles
 export const TILE_PX = 16;
 
 export interface TileMap {
@@ -87,6 +87,39 @@ export const TileIndex = {
   DarkOakLogTop: 73,
   DarkOakLogSide: 74,
   DarkOakLeaves: 75,
+  CaveCrystal: 76,
+  SpawnEggCarp: 77,
+  SpawnEggShark: 78,
+  SpawnEggDolphin: 79,
+  SpawnEggTurtle: 80,
+  SpawnEggFrog: 81,
+  SpawnEggWolf: 82,
+  SpawnEggCow: 83,
+  SpawnEggPig: 84,
+  SpawnEggSheep: 85,
+  SpawnEggDino: 86,
+  SpawnEggBird: 87,
+  SpawnEggWarden: 88,
+  SpawnEggStalker: 89,
+  AetherGrassTop: 90,
+  AetherGrassSide: 91,
+  AetherStone: 92,
+  CloudBlock: 93,
+  SpawnEggSculkHound: 94,
+  SpawnEggSculkWraith: 95,
+  SpawnEggSculkBrute: 96,
+  SpawnEggAetherMoa: 97,
+  SpawnEggSkyRay: 98,
+  SpawnEggPhoenix: 99,
+  SculkSensor: 100,
+  SculkShrieker: 101,
+  SculkCatalystTop: 102,
+  SculkCatalystSide: 103,
+  ReinforcedDeepslateTop: 104,
+  ReinforcedDeepslateSide: 105,
+  SculkTendril: 106,
+  SpawnEggSculkLurker: 107,
+  SpawnEggSculkTitan: 108,
 } as const;
 
 export const BLOCK_TILES: Record<BlockType, TileMap> = {
@@ -156,6 +189,36 @@ export const BLOCK_TILES: Record<BlockType, TileMap> = {
   [BlockId.Bamboo]: { top: TileIndex.Bamboo, side: TileIndex.Bamboo, bottom: TileIndex.Bamboo },
   [BlockId.DarkOakLog]: { top: TileIndex.DarkOakLogTop, side: TileIndex.DarkOakLogSide, bottom: TileIndex.DarkOakLogTop },
   [BlockId.DarkOakLeaves]: { top: TileIndex.DarkOakLeaves, side: TileIndex.DarkOakLeaves, bottom: TileIndex.DarkOakLeaves },
+  [BlockId.CaveCrystal]: { top: TileIndex.CaveCrystal, side: TileIndex.CaveCrystal, bottom: TileIndex.CaveCrystal },
+  [BlockId.SpawnEggCarp]: { top: TileIndex.SpawnEggCarp, side: TileIndex.SpawnEggCarp, bottom: TileIndex.SpawnEggCarp },
+  [BlockId.SpawnEggShark]: { top: TileIndex.SpawnEggShark, side: TileIndex.SpawnEggShark, bottom: TileIndex.SpawnEggShark },
+  [BlockId.SpawnEggDolphin]: { top: TileIndex.SpawnEggDolphin, side: TileIndex.SpawnEggDolphin, bottom: TileIndex.SpawnEggDolphin },
+  [BlockId.SpawnEggTurtle]: { top: TileIndex.SpawnEggTurtle, side: TileIndex.SpawnEggTurtle, bottom: TileIndex.SpawnEggTurtle },
+  [BlockId.SpawnEggFrog]: { top: TileIndex.SpawnEggFrog, side: TileIndex.SpawnEggFrog, bottom: TileIndex.SpawnEggFrog },
+  [BlockId.SpawnEggWolf]: { top: TileIndex.SpawnEggWolf, side: TileIndex.SpawnEggWolf, bottom: TileIndex.SpawnEggWolf },
+  [BlockId.SpawnEggCow]: { top: TileIndex.SpawnEggCow, side: TileIndex.SpawnEggCow, bottom: TileIndex.SpawnEggCow },
+  [BlockId.SpawnEggPig]: { top: TileIndex.SpawnEggPig, side: TileIndex.SpawnEggPig, bottom: TileIndex.SpawnEggPig },
+  [BlockId.SpawnEggSheep]: { top: TileIndex.SpawnEggSheep, side: TileIndex.SpawnEggSheep, bottom: TileIndex.SpawnEggSheep },
+  [BlockId.SpawnEggDino]: { top: TileIndex.SpawnEggDino, side: TileIndex.SpawnEggDino, bottom: TileIndex.SpawnEggDino },
+  [BlockId.SpawnEggBird]: { top: TileIndex.SpawnEggBird, side: TileIndex.SpawnEggBird, bottom: TileIndex.SpawnEggBird },
+  [BlockId.SpawnEggWarden]: { top: TileIndex.SpawnEggWarden, side: TileIndex.SpawnEggWarden, bottom: TileIndex.SpawnEggWarden },
+  [BlockId.SpawnEggStalker]: { top: TileIndex.SpawnEggStalker, side: TileIndex.SpawnEggStalker, bottom: TileIndex.SpawnEggStalker },
+  [BlockId.AetherGrass]: { top: TileIndex.AetherGrassTop, side: TileIndex.AetherGrassSide, bottom: TileIndex.Dirt },
+  [BlockId.AetherStone]: { top: TileIndex.AetherStone, side: TileIndex.AetherStone, bottom: TileIndex.AetherStone },
+  [BlockId.CloudBlock]: { top: TileIndex.CloudBlock, side: TileIndex.CloudBlock, bottom: TileIndex.CloudBlock },
+  [BlockId.SpawnEggSculkHound]: { top: TileIndex.SpawnEggSculkHound, side: TileIndex.SpawnEggSculkHound, bottom: TileIndex.SpawnEggSculkHound },
+  [BlockId.SpawnEggSculkWraith]: { top: TileIndex.SpawnEggSculkWraith, side: TileIndex.SpawnEggSculkWraith, bottom: TileIndex.SpawnEggSculkWraith },
+  [BlockId.SpawnEggSculkBrute]: { top: TileIndex.SpawnEggSculkBrute, side: TileIndex.SpawnEggSculkBrute, bottom: TileIndex.SpawnEggSculkBrute },
+  [BlockId.SpawnEggAetherMoa]: { top: TileIndex.SpawnEggAetherMoa, side: TileIndex.SpawnEggAetherMoa, bottom: TileIndex.SpawnEggAetherMoa },
+  [BlockId.SpawnEggSkyRay]: { top: TileIndex.SpawnEggSkyRay, side: TileIndex.SpawnEggSkyRay, bottom: TileIndex.SpawnEggSkyRay },
+  [BlockId.SpawnEggPhoenix]: { top: TileIndex.SpawnEggPhoenix, side: TileIndex.SpawnEggPhoenix, bottom: TileIndex.SpawnEggPhoenix },
+  [BlockId.SculkSensor]: { top: TileIndex.SculkSensor, side: TileIndex.SculkSensor, bottom: TileIndex.SculkSensor },
+  [BlockId.SculkShrieker]: { top: TileIndex.SculkShrieker, side: TileIndex.SculkShrieker, bottom: TileIndex.SculkShrieker },
+  [BlockId.SculkCatalyst]: { top: TileIndex.SculkCatalystTop, side: TileIndex.SculkCatalystSide, bottom: TileIndex.Sculk },
+  [BlockId.ReinforcedDeepslate]: { top: TileIndex.ReinforcedDeepslateTop, side: TileIndex.ReinforcedDeepslateSide, bottom: TileIndex.ReinforcedDeepslateTop },
+  [BlockId.SculkTendril]: { top: TileIndex.SculkTendril, side: TileIndex.SculkTendril, bottom: TileIndex.SculkTendril },
+  [BlockId.SpawnEggSculkLurker]: { top: TileIndex.SpawnEggSculkLurker, side: TileIndex.SpawnEggSculkLurker, bottom: TileIndex.SpawnEggSculkLurker },
+  [BlockId.SpawnEggSculkTitan]: { top: TileIndex.SpawnEggSculkTitan, side: TileIndex.SpawnEggSculkTitan, bottom: TileIndex.SpawnEggSculkTitan },
 };
 
 function seededRand(seed: number): () => number {
@@ -200,6 +263,49 @@ function drawOre(ctx: CanvasRenderingContext2D, tileIdx: number, color1: string,
     const [sx, sy] = spots[i];
     px(ctx, tileIdx, sx, sy, i % 2 === 0 ? color1 : color2, 2, 2);
   }
+}
+
+function drawSpawnEgg(
+  ctx: CanvasRenderingContext2D,
+  tileIdx: number,
+  base: string,
+  shade: string,
+  spot: string,
+  outline = '#18181b',
+) {
+  const rows: Array<[number, number]> = [
+    [6, 10], // y=2
+    [5, 11], // y=3
+    [4, 12], // y=4
+    [4, 12], // y=5
+    [3, 13], // y=6
+    [3, 13], // y=7
+    [3, 13], // y=8
+    [3, 13], // y=9
+    [3, 13], // y=10
+    [4, 12], // y=11
+    [4, 12], // y=12
+    [5, 11], // y=13
+  ];
+  for (let i = 0; i < rows.length; i++) {
+    const y = i + 2;
+    const [x0, x1] = rows[i];
+    px(ctx, tileIdx, x0 - 1, y, outline, x1 - x0 + 2, 1);
+  }
+  px(ctx, tileIdx, 6, 1, outline, 4, 1);
+  px(ctx, tileIdx, 5, 14, outline, 6, 1);
+  for (let i = 0; i < rows.length; i++) {
+    const y = i + 2;
+    const [x0, x1] = rows[i];
+    px(ctx, tileIdx, x0, y, base, x1 - x0, 1);
+    px(ctx, tileIdx, x1 - 2, y, shade, 2, 1);
+  }
+  px(ctx, tileIdx, 5, 13, shade, 6, 1);
+  px(ctx, tileIdx, 5, 4, spot, 2, 2);
+  px(ctx, tileIdx, 9, 6, spot, 2, 2);
+  px(ctx, tileIdx, 4, 8, spot, 2, 2);
+  px(ctx, tileIdx, 8, 10, spot, 3, 2);
+  px(ctx, tileIdx, 6, 3, '#ffffff', 1, 2);
 }
 
 export function createAtlasCanvas(): HTMLCanvasElement {
@@ -262,12 +368,13 @@ export function createAtlasCanvas(): HTMLCanvasElement {
     px(ctx, TileIndex.OakLogSide, x, 0, '#463119', 1, 16);
   }
 
-  // 10: OakLeaves
-  const randL = seededRand(112);
+  // 10: OakLeaves (100% opaque dense canopy)
+  drawNoiseTile(ctx, TileIndex.OakLeaves, ['#234f17', '#2d621d', '#336e22'], 112);
+  const randL = seededRand(1120);
   for (let y = 0; y < 16; y++) {
     for (let x = 0; x < 16; x++) {
-      if (randL() > 0.22) {
-        const c = randL() > 0.5 ? '#3a7a26' : randL() > 0.5 ? '#489331' : '#2d621d';
+      if (randL() > 0.35) {
+        const c = randL() > 0.5 ? '#3a7a26' : '#489331';
         px(ctx, TileIndex.OakLeaves, x, y, c);
       }
     }
@@ -421,23 +528,26 @@ export function createAtlasCanvas(): HTMLCanvasElement {
   px(ctx, TileIndex.BirchLogSide, 9, 8, '#334155', 5, 2);
   px(ctx, TileIndex.BirchLogSide, 4, 13, '#334155', 4, 1);
 
-  const randBL = seededRand(209);
+  // 39: BirchLeaves (100% opaque)
+  drawNoiseTile(ctx, TileIndex.BirchLeaves, ['#427a26', '#4d8c2c', '#589c33'], 209);
+  const randBL = seededRand(2090);
   for (let y = 0; y < 16; y++) {
     for (let x = 0; x < 16; x++) {
-      if (randBL() > 0.22) {
-        px(ctx, TileIndex.BirchLeaves, x, y, randBL() > 0.5 ? '#6db542' : '#589c33');
+      if (randBL() > 0.38) {
+        px(ctx, TileIndex.BirchLeaves, x, y, randBL() > 0.5 ? '#6db542' : '#7ec84f');
       }
     }
   }
 
-  // 40-42: Spruce
+  // 40-42: Spruce (100% opaque)
   drawNoiseTile(ctx, TileIndex.SpruceLogTop, ['#7c5832', '#684726'], 210);
   drawNoiseTile(ctx, TileIndex.SpruceLogSide, ['#432e1a', '#352312', '#523921'], 211);
-  const randSL = seededRand(212);
+  drawNoiseTile(ctx, TileIndex.SpruceLeaves, ['#142c18', '#1b3b20', '#1e4223'], 212);
+  const randSL = seededRand(2120);
   for (let y = 0; y < 16; y++) {
     for (let x = 0; x < 16; x++) {
-      if (randSL() > 0.18) {
-        px(ctx, TileIndex.SpruceLeaves, x, y, randSL() > 0.5 ? '#244d2a' : '#1b3b20');
+      if (randSL() > 0.38) {
+        px(ctx, TileIndex.SpruceLeaves, x, y, randSL() > 0.5 ? '#244d2a' : '#2c5c33');
       }
     }
   }
@@ -488,12 +598,13 @@ export function createAtlasCanvas(): HTMLCanvasElement {
   px(ctx, TileIndex.GlowMushroom, 5, 5, '#fef08a', 2, 2);
   px(ctx, TileIndex.GlowMushroom, 10, 6, '#fef08a', 2, 2);
 
-  // 53: MysticLeaves (Fantasy)
-  const randML = seededRand(222);
+  // 53: MysticLeaves (100% opaque Fantasy canopy)
+  drawNoiseTile(ctx, TileIndex.MysticLeaves, ['#5b21b6', '#6d28d9', '#7e22ce'], 222);
+  const randML = seededRand(2220);
   for (let y = 0; y < 16; y++) {
     for (let x = 0; x < 16; x++) {
-      if (randML() > 0.2) {
-        const c = randML() > 0.6 ? '#c084fc' : randML() > 0.3 ? '#38bdf8' : '#a855f7';
+      if (randML() > 0.36) {
+        const c = randML() > 0.65 ? '#38bdf8' : randML() > 0.3 ? '#c084fc' : '#a855f7';
         px(ctx, TileIndex.MysticLeaves, x, y, c);
       }
     }
@@ -536,12 +647,13 @@ export function createAtlasCanvas(): HTMLCanvasElement {
   px(ctx, TileIndex.MossyStone, 9, 8, '#4a943e', 5, 4);
   px(ctx, TileIndex.MossyStone, 4, 12, '#3b7d31', 4, 3);
 
-  // 60: CherryLeaves
-  const randCL = seededRand(227);
+  // 60: CherryLeaves (100% opaque blossom canopy)
+  drawNoiseTile(ctx, TileIndex.CherryLeaves, ['#db2777', '#ec4899', '#f472b6'], 227);
+  const randCL = seededRand(2270);
   for (let y = 0; y < 16; y++) {
     for (let x = 0; x < 16; x++) {
-      if (randCL() > 0.2) {
-        const c = randCL() > 0.55 ? '#fbcfe8' : randCL() > 0.3 ? '#f472b6' : '#f9a8d4';
+      if (randCL() > 0.34) {
+        const c = randCL() > 0.55 ? '#fbcfe8' : '#f9a8d4';
         px(ctx, TileIndex.CherryLeaves, x, y, c);
       }
     }
@@ -563,11 +675,13 @@ export function createAtlasCanvas(): HTMLCanvasElement {
   drawNoiseTile(ctx, TileIndex.AcaciaLogSide, ['#6b635b', '#57514b', '#78716c'], 230);
   px(ctx, TileIndex.AcaciaLogSide, 4, 0, '#44403c', 2, 16);
   px(ctx, TileIndex.AcaciaLogSide, 11, 0, '#44403c', 2, 16);
-  const randAL = seededRand(231);
+  // 64: AcaciaLeaves (100% opaque)
+  drawNoiseTile(ctx, TileIndex.AcaciaLeaves, ['#4d7c0f', '#5c9112', '#65a30d'], 231);
+  const randAL = seededRand(2310);
   for (let y = 0; y < 16; y++) {
     for (let x = 0; x < 16; x++) {
-      if (randAL() > 0.22) {
-        px(ctx, TileIndex.AcaciaLeaves, x, y, randAL() > 0.5 ? '#84cc16' : '#65a30d');
+      if (randAL() > 0.38) {
+        px(ctx, TileIndex.AcaciaLeaves, x, y, randAL() > 0.5 ? '#84cc16' : '#a3e635');
       }
     }
   }
@@ -599,11 +713,13 @@ export function createAtlasCanvas(): HTMLCanvasElement {
   px(ctx, TileIndex.JungleLogTop, 0, 0, '#4f4124', 16, 2);
   drawNoiseTile(ctx, TileIndex.JungleLogSide, ['#574627', '#4a3b20', '#63512e'], 237);
   px(ctx, TileIndex.JungleLogSide, 0, 6, '#3e5e25', 16, 2);
-  const randJL = seededRand(238);
+  // 71: JungleLeaves (100% opaque)
+  drawNoiseTile(ctx, TileIndex.JungleLeaves, ['#14532d', '#15803d', '#166534'], 238);
+  const randJL = seededRand(2380);
   for (let y = 0; y < 16; y++) {
     for (let x = 0; x < 16; x++) {
-      if (randJL() > 0.18) {
-        px(ctx, TileIndex.JungleLeaves, x, y, randJL() > 0.5 ? '#22c55e' : '#15803d');
+      if (randJL() > 0.36) {
+        px(ctx, TileIndex.JungleLeaves, x, y, randJL() > 0.5 ? '#22c55e' : '#4ade80');
       }
     }
   }
@@ -616,17 +732,127 @@ export function createAtlasCanvas(): HTMLCanvasElement {
   px(ctx, TileIndex.Bamboo, 3, 2, '#4d7c0f', 3, 2);
   px(ctx, TileIndex.Bamboo, 10, 7, '#65a30d', 3, 2);
 
-  // 73-75: Dark Oak
+  // 73-75: Dark Oak (100% opaque)
   drawNoiseTile(ctx, TileIndex.DarkOakLogTop, ['#4a321f', '#3b2717'], 239);
   drawNoiseTile(ctx, TileIndex.DarkOakLogSide, ['#332215', '#291a10', '#3d291a'], 240);
-  const randDOL = seededRand(241);
+  drawNoiseTile(ctx, TileIndex.DarkOakLeaves, ['#0f2912', '#143216', '#173b19'], 241);
+  const randDOL = seededRand(2410);
   for (let y = 0; y < 16; y++) {
     for (let x = 0; x < 16; x++) {
-      if (randDOL() > 0.16) {
-        px(ctx, TileIndex.DarkOakLeaves, x, y, randDOL() > 0.5 ? '#1f4d22' : '#173b19');
+      if (randDOL() > 0.38) {
+        px(ctx, TileIndex.DarkOakLeaves, x, y, randDOL() > 0.5 ? '#1f4d22' : '#265c29');
       }
     }
   }
+
+  // 76: CaveCrystal (Glowing Cyan/Amethyst Crystal Cluster)
+  px(ctx, TileIndex.CaveCrystal, 6, 2, '#67e8f9', 3, 14);
+  px(ctx, TileIndex.CaveCrystal, 7, 1, '#cffafe', 1, 13);
+  px(ctx, TileIndex.CaveCrystal, 2, 7, '#a855f7', 3, 9);
+  px(ctx, TileIndex.CaveCrystal, 3, 6, '#f3e8ff', 1, 8);
+  px(ctx, TileIndex.CaveCrystal, 10, 5, '#22d3ee', 3, 11);
+  px(ctx, TileIndex.CaveCrystal, 11, 4, '#e0f2fe', 1, 10);
+  px(ctx, TileIndex.CaveCrystal, 4, 13, '#7e22ce', 8, 3);
+
+  // 77-89: Mob Spawn Eggs
+  drawSpawnEgg(ctx, TileIndex.SpawnEggCarp, '#f59e0b', '#b45309', '#fef3c7');
+  drawSpawnEgg(ctx, TileIndex.SpawnEggShark, '#64748b', '#334155', '#f8fafc');
+  drawSpawnEgg(ctx, TileIndex.SpawnEggDolphin, '#60a5fa', '#2563eb', '#e0f2fe');
+  drawSpawnEgg(ctx, TileIndex.SpawnEggTurtle, '#84cc16', '#3f6212', '#d97706');
+  drawSpawnEgg(ctx, TileIndex.SpawnEggFrog, '#4ade80', '#15803d', '#fde047');
+  drawSpawnEgg(ctx, TileIndex.SpawnEggWolf, '#cbd5e1', '#64748b', '#dc2626');
+  drawSpawnEgg(ctx, TileIndex.SpawnEggCow, '#57534e', '#292524', '#f8fafc');
+  drawSpawnEgg(ctx, TileIndex.SpawnEggPig, '#f9a8d4', '#db2777', '#fbcfe8');
+  drawSpawnEgg(ctx, TileIndex.SpawnEggSheep, '#f1f5f9', '#cbd5e1', '#f9a8d4');
+  drawSpawnEgg(ctx, TileIndex.SpawnEggDino, '#65a30d', '#365314', '#eab308');
+  drawSpawnEgg(ctx, TileIndex.SpawnEggBird, '#92400e', '#451a03', '#fde047');
+  drawSpawnEgg(ctx, TileIndex.SpawnEggWarden, '#0f303b', '#05151c', '#22d3ee');
+  drawSpawnEgg(ctx, TileIndex.SpawnEggStalker, '#0f172a', '#05060a', '#f97316', '#3b82f6');
+
+  // 90-93: Aether Sky World Blocks
+  drawNoiseTile(ctx, TileIndex.AetherGrassTop, ['#5eead4', '#67e8f9', '#4ade80', '#99f6e4'], 250);
+  px(ctx, TileIndex.AetherGrassTop, 3, 4, '#fde047', 2, 1);
+  px(ctx, TileIndex.AetherGrassTop, 11, 10, '#fde047', 1, 2);
+
+  drawNoiseTile(ctx, TileIndex.AetherGrassSide, ['#cbd5e1', '#94a3b8', '#e2e8f0'], 251);
+  for (let x = 0; x < 16; x++) {
+    const overhang = 3 + ((x * 7) % 3);
+    px(ctx, TileIndex.AetherGrassSide, x, 0, x % 2 === 0 ? '#5eead4' : '#67e8f9', 1, overhang);
+  }
+
+  drawNoiseTile(ctx, TileIndex.AetherStone, ['#e2e8f0', '#cbd5e1', '#f1f5f9', '#bae6fd'], 252);
+  px(ctx, TileIndex.AetherStone, 2, 3, '#fde68a', 2, 1);
+  px(ctx, TileIndex.AetherStone, 10, 11, '#fde68a', 3, 1);
+
+  drawNoiseTile(ctx, TileIndex.CloudBlock, ['#ffffff', '#f0f9ff', '#e0f2fe', '#fef9c3'], 253);
+
+  // 94-99: New Sculk & Aether Spawn Eggs
+  drawSpawnEgg(ctx, TileIndex.SpawnEggSculkHound, '#0c2330', '#030b11', '#38bdf8', '#2dd4bf');
+  drawSpawnEgg(ctx, TileIndex.SpawnEggSculkWraith, '#131d2c', '#06080f', '#22d3ee', '#e2e8f0');
+  drawSpawnEgg(ctx, TileIndex.SpawnEggSculkBrute, '#1e293b', '#07141e', '#06b6d4', '#facc15');
+  drawSpawnEgg(ctx, TileIndex.SpawnEggAetherMoa, '#2563eb', '#1e3a8a', '#facc15', '#93c5fd');
+  drawSpawnEgg(ctx, TileIndex.SpawnEggSkyRay, '#e0f2fe', '#7dd3fc', '#fde047', '#38bdf8');
+  drawSpawnEgg(ctx, TileIndex.SpawnEggPhoenix, '#f97316', '#b91c1c', '#fde047', '#38bdf8');
+
+  // 100: SculkSensor (crossPlant dark sculk base + glowing cyan antennae tendrils)
+  px(ctx, TileIndex.SculkSensor, 2, 10, '#07222b', 12, 6);
+  px(ctx, TileIndex.SculkSensor, 3, 11, '#0d3b49', 10, 4);
+  px(ctx, TileIndex.SculkSensor, 4, 13, '#22d3ee', 2, 2);
+  px(ctx, TileIndex.SculkSensor, 10, 12, '#22d3ee', 2, 2);
+  px(ctx, TileIndex.SculkSensor, 3, 4, '#083344', 2, 6);
+  px(ctx, TileIndex.SculkSensor, 3, 2, '#38bdf8', 2, 2);
+  px(ctx, TileIndex.SculkSensor, 7, 3, '#083344', 2, 7);
+  px(ctx, TileIndex.SculkSensor, 7, 1, '#67e8f9', 2, 2);
+  px(ctx, TileIndex.SculkSensor, 11, 4, '#083344', 2, 6);
+  px(ctx, TileIndex.SculkSensor, 11, 2, '#38bdf8', 2, 2);
+
+  // 101: SculkShrieker (dark sculk body + glowing cyan soul mouth + pale bone horns)
+  px(ctx, TileIndex.SculkShrieker, 2, 9, '#071c24', 12, 7);
+  px(ctx, TileIndex.SculkShrieker, 4, 10, '#22d3ee', 8, 4);
+  px(ctx, TileIndex.SculkShrieker, 5, 11, '#e0f2fe', 6, 2);
+  px(ctx, TileIndex.SculkShrieker, 2, 3, '#e7e5e4', 2, 6);
+  px(ctx, TileIndex.SculkShrieker, 12, 3, '#e7e5e4', 2, 6);
+  px(ctx, TileIndex.SculkShrieker, 4, 5, '#cbd5e1', 8, 2);
+  px(ctx, TileIndex.SculkShrieker, 6, 7, '#0ea5e9', 4, 2);
+
+  // 102-103: SculkCatalyst
+  drawNoiseTile(ctx, TileIndex.SculkCatalystTop, ['#d6d3d1', '#e7e5e4', '#a8a29e'], 260);
+  px(ctx, TileIndex.SculkCatalystTop, 3, 3, '#06b6d4', 3, 3);
+  px(ctx, TileIndex.SculkCatalystTop, 10, 4, '#22d3ee', 2, 2);
+  px(ctx, TileIndex.SculkCatalystTop, 5, 10, '#67e8f9', 3, 3);
+  drawNoiseTile(ctx, TileIndex.SculkCatalystSide, ['#081c24', '#0b252e', '#05151c'], 261);
+  px(ctx, TileIndex.SculkCatalystSide, 0, 0, '#d6d3d1', 16, 3);
+  px(ctx, TileIndex.SculkCatalystSide, 0, 0, '#a8a29e', 2, 16);
+  px(ctx, TileIndex.SculkCatalystSide, 14, 0, '#a8a29e', 2, 16);
+  px(ctx, TileIndex.SculkCatalystSide, 5, 6, '#22d3ee', 6, 6);
+  px(ctx, TileIndex.SculkCatalystSide, 7, 8, '#cffafe', 2, 2);
+
+  // 104-105: ReinforcedDeepslate (ancient city dark slate + bone/teal fortress framing)
+  drawNoiseTile(ctx, TileIndex.ReinforcedDeepslateTop, ['#1e242b', '#28303a', '#161b21'], 262);
+  px(ctx, TileIndex.ReinforcedDeepslateTop, 0, 0, '#64748b', 16, 2);
+  px(ctx, TileIndex.ReinforcedDeepslateTop, 0, 14, '#64748b', 16, 2);
+  px(ctx, TileIndex.ReinforcedDeepslateTop, 0, 0, '#64748b', 2, 16);
+  px(ctx, TileIndex.ReinforcedDeepslateTop, 14, 0, '#64748b', 2, 16);
+  px(ctx, TileIndex.ReinforcedDeepslateTop, 6, 6, '#22d3ee', 4, 4);
+  drawNoiseTile(ctx, TileIndex.ReinforcedDeepslateSide, ['#1a2027', '#242b34', '#13171d'], 263);
+  px(ctx, TileIndex.ReinforcedDeepslateSide, 0, 0, '#475569', 16, 3);
+  px(ctx, TileIndex.ReinforcedDeepslateSide, 0, 13, '#475569', 16, 3);
+  px(ctx, TileIndex.ReinforcedDeepslateSide, 4, 3, '#334155', 2, 10);
+  px(ctx, TileIndex.ReinforcedDeepslateSide, 10, 3, '#334155', 2, 10);
+  px(ctx, TileIndex.ReinforcedDeepslateSide, 7, 7, '#06b6d4', 2, 2);
+
+  // 106: SculkTendril (bioluminescent deep-dark cave tendrils)
+  px(ctx, TileIndex.SculkTendril, 4, 6, '#082f49', 2, 10);
+  px(ctx, TileIndex.SculkTendril, 10, 5, '#082f49', 2, 11);
+  px(ctx, TileIndex.SculkTendril, 7, 2, '#0c4a6e', 2, 14);
+  px(ctx, TileIndex.SculkTendril, 3, 5, '#22d3ee', 3, 2);
+  px(ctx, TileIndex.SculkTendril, 6, 1, '#67e8f9', 4, 2);
+  px(ctx, TileIndex.SculkTendril, 10, 4, '#38bdf8', 3, 2);
+  px(ctx, TileIndex.SculkTendril, 7, 9, '#22d3ee', 2, 2);
+
+  // 107-108: New Sculk Mob Spawn Eggs
+  drawSpawnEgg(ctx, TileIndex.SpawnEggSculkLurker, '#091f2c', '#020912', '#2dd4bf', '#38bdf8');
+  drawSpawnEgg(ctx, TileIndex.SpawnEggSculkTitan, '#16202e', '#05080f', '#06b6d4', '#e7e5e4');
 
   return canvas;
 }
@@ -634,6 +860,7 @@ export function createAtlasCanvas(): HTMLCanvasElement {
 export function createAtlasTexture(renderer: THREE.WebGLRenderer): {
   opaqueMaterial: THREE.MeshStandardMaterial;
   cutoutMaterial: THREE.MeshStandardMaterial;
+  staticCutoutMaterial: THREE.MeshStandardMaterial;
   waterMaterial: THREE.MeshStandardMaterial;
   atlasCanvas: HTMLCanvasElement;
   waterTimeUniform: { value: number };
@@ -709,9 +936,20 @@ export function createAtlasTexture(renderer: THREE.WebGLRenderer): {
       );
   };
 
+  const staticCutoutMaterial = new THREE.MeshStandardMaterial({
+    map: texture,
+    alphaTest: 0.45,
+    transparent: false,
+    side: THREE.DoubleSide,
+    roughness: 0.82,
+    metalness: 0.02,
+    vertexColors: true,
+  });
+
   return {
     opaqueMaterial,
     cutoutMaterial,
+    staticCutoutMaterial,
     waterMaterial,
     atlasCanvas,
     waterTimeUniform,
@@ -748,6 +986,7 @@ export function generateBlockIcons(atlasCanvas: HTMLCanvasElement): Record<numbe
     const sideRow = Math.floor(tile.side / ATLAS_GRID);
 
     if (
+      BLOCK_DEFS[blockId].category === 'spawn_egg' ||
       blockId === BlockId.Kelp ||
       blockId === BlockId.Seagrass ||
       blockId === BlockId.CoralFanPink ||
@@ -762,7 +1001,11 @@ export function generateBlockIcons(atlasCanvas: HTMLCanvasElement): Record<numbe
       blockId === BlockId.LilyPad ||
       blockId === BlockId.Reeds ||
       blockId === BlockId.Vines ||
-      blockId === BlockId.Bamboo
+      blockId === BlockId.Bamboo ||
+      blockId === BlockId.CaveCrystal ||
+      blockId === BlockId.SculkSensor ||
+      blockId === BlockId.SculkShrieker ||
+      blockId === BlockId.SculkTendril
     ) {
       ctx.drawImage(
         atlasCanvas,

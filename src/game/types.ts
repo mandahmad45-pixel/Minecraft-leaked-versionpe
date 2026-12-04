@@ -69,9 +69,57 @@ export const BlockId = {
   Bamboo: 63,
   DarkOakLog: 64,
   DarkOakLeaves: 65,
+  CaveCrystal: 66,
+  // Mob Spawn Eggs
+  SpawnEggCarp: 67,
+  SpawnEggShark: 68,
+  SpawnEggDolphin: 69,
+  SpawnEggTurtle: 70,
+  SpawnEggFrog: 71,
+  SpawnEggWolf: 72,
+  SpawnEggCow: 73,
+  SpawnEggPig: 74,
+  SpawnEggSheep: 75,
+  SpawnEggDino: 76,
+  SpawnEggBird: 77,
+  SpawnEggWarden: 78,
+  SpawnEggStalker: 79,
+  // Aether (Upper Islands) & New Sculk / Aether Spawn Eggs
+  AetherGrass: 80,
+  AetherStone: 81,
+  CloudBlock: 82,
+  SpawnEggSculkHound: 83,
+  SpawnEggSculkWraith: 84,
+  SpawnEggSculkBrute: 85,
+  SpawnEggAetherMoa: 86,
+  SpawnEggSkyRay: 87,
+  SpawnEggPhoenix: 88,
+  // Expanded Sculk World Blocks & Mobs
+  SculkSensor: 89,
+  SculkShrieker: 90,
+  SculkCatalyst: 91,
+  ReinforcedDeepslate: 92,
+  SculkTendril: 93,
+  SpawnEggSculkLurker: 94,
+  SpawnEggSculkTitan: 95,
 } as const;
 
 export type BlockType = (typeof BlockId)[keyof typeof BlockId];
+
+export type WorldType = 'normal' | 'infinite' | 'flat' | 'islands' | 'aether';
+
+export const WORLD_TYPE_OPTIONS: Array<{
+  id: WorldType;
+  label: string;
+  shortLabel: string;
+  description: string;
+}> = [
+  { id: 'normal', label: 'Normal', shortLabel: 'Normal', description: 'Balanced continents, caves & oceans' },
+  { id: 'infinite', label: 'Infinite', shortLabel: 'Infinite', description: 'Endless biomes & vast seamless world' },
+  { id: 'flat', label: 'Flat', shortLabel: 'Flat', description: 'Flat grassy plains with sparse small trees' },
+  { id: 'islands', label: 'Islands', shortLabel: 'Islands', description: 'Spawn on islands across open seas' },
+  { id: 'aether', label: 'The Aether (Upper Islands)', shortLabel: 'The Aether', description: 'Spawn in sky islands with new creatures' },
+];
 
 export type GameMode = 'survival' | 'creative';
 export type CameraPerspective = 'first' | 'third' | 'fourth';
@@ -108,7 +156,23 @@ export type MorphType =
   | 'penguin'
   | 'creeper'
   | 'golem'
-  | 'warden';
+  | 'warden'
+  | 'stalker'
+  | 'carp'
+  | 'fox'
+  | 'polar_bear'
+  | 'panda'
+  | 'axolotl'
+  | 'enderman'
+  | 'skeleton'
+  | 'bee'
+  | 'sculk_hound'
+  | 'sculk_wraith'
+  | 'sculk_brute'
+  | 'sculk_lurker'
+  | 'sculk_titan'
+  | 'aether_moa'
+  | 'sky_ray';
 
 export type ArmStyle = 'classic' | 'slim' | 'armored' | 'clawed' | 'crystal';
 
@@ -280,7 +344,7 @@ export interface BlockDefinition {
   liquid: boolean;
   crossPlant: boolean;
   lightLevel: number;
-  category: 'terrain' | 'building' | 'ocean' | 'coral' | 'fantasy';
+  category: 'terrain' | 'building' | 'ocean' | 'coral' | 'fantasy' | 'spawn_egg';
 }
 
 export const BLOCK_DEFS: Record<BlockType, BlockDefinition> = {
@@ -292,7 +356,7 @@ export const BLOCK_DEFS: Record<BlockType, BlockDefinition> = {
   [BlockId.Sand]: { id: BlockId.Sand, name: 'Sand', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
   [BlockId.Sandstone]: { id: BlockId.Sandstone, name: 'Sandstone', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'building' },
   [BlockId.OakLog]: { id: BlockId.OakLog, name: 'Oak Log', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'building' },
-  [BlockId.OakLeaves]: { id: BlockId.OakLeaves, name: 'Oak Leaves', solid: true, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
+  [BlockId.OakLeaves]: { id: BlockId.OakLeaves, name: 'Oak Leaves', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
   [BlockId.OakPlanks]: { id: BlockId.OakPlanks, name: 'Oak Planks', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'building' },
   [BlockId.Glass]: { id: BlockId.Glass, name: 'Glass', solid: true, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'building' },
   [BlockId.Bedrock]: { id: BlockId.Bedrock, name: 'Bedrock', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
@@ -318,9 +382,9 @@ export const BLOCK_DEFS: Record<BlockType, BlockDefinition> = {
   [BlockId.Poppy]: { id: BlockId.Poppy, name: 'Red Poppy', solid: false, transparent: true, liquid: false, crossPlant: true, lightLevel: 0, category: 'terrain' },
   [BlockId.Dandelion]: { id: BlockId.Dandelion, name: 'Dandelion', solid: false, transparent: true, liquid: false, crossPlant: true, lightLevel: 0, category: 'terrain' },
   [BlockId.BirchLog]: { id: BlockId.BirchLog, name: 'Birch Log', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'building' },
-  [BlockId.BirchLeaves]: { id: BlockId.BirchLeaves, name: 'Birch Leaves', solid: true, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
+  [BlockId.BirchLeaves]: { id: BlockId.BirchLeaves, name: 'Birch Leaves', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
   [BlockId.SpruceLog]: { id: BlockId.SpruceLog, name: 'Spruce Log', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'building' },
-  [BlockId.SpruceLeaves]: { id: BlockId.SpruceLeaves, name: 'Spruce Leaves', solid: true, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
+  [BlockId.SpruceLeaves]: { id: BlockId.SpruceLeaves, name: 'Spruce Leaves', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
   [BlockId.CoalOre]: { id: BlockId.CoalOre, name: 'Coal Ore', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
   [BlockId.IronOre]: { id: BlockId.IronOre, name: 'Iron Ore', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
   [BlockId.GoldOre]: { id: BlockId.GoldOre, name: 'Gold Ore', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
@@ -330,26 +394,56 @@ export const BLOCK_DEFS: Record<BlockType, BlockDefinition> = {
   [BlockId.Bookshelf]: { id: BlockId.Bookshelf, name: 'Bookshelf', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'building' },
   [BlockId.AmethystCrystal]: { id: BlockId.AmethystCrystal, name: 'Amethyst Crystal', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 10, category: 'fantasy' },
   [BlockId.GlowMushroom]: { id: BlockId.GlowMushroom, name: 'Glow Mushroom', solid: false, transparent: true, liquid: false, crossPlant: true, lightLevel: 12, category: 'fantasy' },
-  [BlockId.MysticLeaves]: { id: BlockId.MysticLeaves, name: 'Enchanted Leaves', solid: true, transparent: true, liquid: false, crossPlant: false, lightLevel: 6, category: 'fantasy' },
+  [BlockId.MysticLeaves]: { id: BlockId.MysticLeaves, name: 'Enchanted Leaves', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 6, category: 'fantasy' },
   [BlockId.FairyLantern]: { id: BlockId.FairyLantern, name: 'Fairy Lantern', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 15, category: 'fantasy' },
   [BlockId.SwampGrass]: { id: BlockId.SwampGrass, name: 'Swamp Grass', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
   [BlockId.LilyPad]: { id: BlockId.LilyPad, name: 'Lily Pad', solid: false, transparent: true, liquid: false, crossPlant: true, lightLevel: 0, category: 'ocean' },
   [BlockId.Reeds]: { id: BlockId.Reeds, name: 'Lake Reeds', solid: false, transparent: true, liquid: false, crossPlant: true, lightLevel: 0, category: 'ocean' },
   [BlockId.MossyStone]: { id: BlockId.MossyStone, name: 'Mossy Stone', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'building' },
-  [BlockId.CherryLeaves]: { id: BlockId.CherryLeaves, name: 'Cherry Leaves', solid: true, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
+  [BlockId.CherryLeaves]: { id: BlockId.CherryLeaves, name: 'Cherry Leaves', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
   [BlockId.Vines]: { id: BlockId.Vines, name: 'Swamp Vines', solid: false, transparent: true, liquid: false, crossPlant: true, lightLevel: 0, category: 'terrain' },
   [BlockId.SnowBlock]: { id: BlockId.SnowBlock, name: 'Snow Peak', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
   [BlockId.AcaciaLog]: { id: BlockId.AcaciaLog, name: 'Acacia Log', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'building' },
-  [BlockId.AcaciaLeaves]: { id: BlockId.AcaciaLeaves, name: 'Acacia Leaves', solid: true, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
+  [BlockId.AcaciaLeaves]: { id: BlockId.AcaciaLeaves, name: 'Acacia Leaves', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
   [BlockId.RedSand]: { id: BlockId.RedSand, name: 'Red Sand', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
   [BlockId.Terracotta]: { id: BlockId.Terracotta, name: 'Terracotta', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'building' },
   [BlockId.Sculk]: { id: BlockId.Sculk, name: 'Sculk Block', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 8, category: 'terrain' },
   [BlockId.Deepslate]: { id: BlockId.Deepslate, name: 'Deepslate', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
   [BlockId.JungleLog]: { id: BlockId.JungleLog, name: 'Jungle Log', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'building' },
-  [BlockId.JungleLeaves]: { id: BlockId.JungleLeaves, name: 'Jungle Leaves', solid: true, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
+  [BlockId.JungleLeaves]: { id: BlockId.JungleLeaves, name: 'Jungle Leaves', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
   [BlockId.Bamboo]: { id: BlockId.Bamboo, name: 'Bamboo', solid: false, transparent: true, liquid: false, crossPlant: true, lightLevel: 0, category: 'terrain' },
   [BlockId.DarkOakLog]: { id: BlockId.DarkOakLog, name: 'Dark Oak Log', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'building' },
-  [BlockId.DarkOakLeaves]: { id: BlockId.DarkOakLeaves, name: 'Dark Oak Leaves', solid: true, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
+  [BlockId.DarkOakLeaves]: { id: BlockId.DarkOakLeaves, name: 'Dark Oak Leaves', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'terrain' },
+  [BlockId.CaveCrystal]: { id: BlockId.CaveCrystal, name: 'Crystal Cluster', solid: false, transparent: true, liquid: false, crossPlant: true, lightLevel: 14, category: 'fantasy' },
+  [BlockId.SpawnEggCarp]: { id: BlockId.SpawnEggCarp, name: 'Carp Spawn Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SpawnEggShark]: { id: BlockId.SpawnEggShark, name: 'Shark Spawn Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SpawnEggDolphin]: { id: BlockId.SpawnEggDolphin, name: 'Dolphin Spawn Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SpawnEggTurtle]: { id: BlockId.SpawnEggTurtle, name: 'Turtle Spawn Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SpawnEggFrog]: { id: BlockId.SpawnEggFrog, name: 'Frog Spawn Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SpawnEggWolf]: { id: BlockId.SpawnEggWolf, name: 'Wolf Spawn Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SpawnEggCow]: { id: BlockId.SpawnEggCow, name: 'Cow Spawn Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SpawnEggPig]: { id: BlockId.SpawnEggPig, name: 'Pig Spawn Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SpawnEggSheep]: { id: BlockId.SpawnEggSheep, name: 'Sheep Spawn Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SpawnEggDino]: { id: BlockId.SpawnEggDino, name: 'Dinosaur Spawn Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SpawnEggBird]: { id: BlockId.SpawnEggBird, name: 'Eagle Spawn Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SpawnEggWarden]: { id: BlockId.SpawnEggWarden, name: 'Warden Spawn Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SpawnEggStalker]: { id: BlockId.SpawnEggStalker, name: 'Stalker Spawn Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.AetherGrass]: { id: BlockId.AetherGrass, name: 'Aether Grass', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 4, category: 'fantasy' },
+  [BlockId.AetherStone]: { id: BlockId.AetherStone, name: 'Holystone', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 0, category: 'fantasy' },
+  [BlockId.CloudBlock]: { id: BlockId.CloudBlock, name: 'Aercloud', solid: true, transparent: true, liquid: false, crossPlant: false, lightLevel: 4, category: 'fantasy' },
+  [BlockId.SpawnEggSculkHound]: { id: BlockId.SpawnEggSculkHound, name: 'Sculk Hound Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SpawnEggSculkWraith]: { id: BlockId.SpawnEggSculkWraith, name: 'Sculk Wraith Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SpawnEggSculkBrute]: { id: BlockId.SpawnEggSculkBrute, name: 'Sculk Brute Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SpawnEggAetherMoa]: { id: BlockId.SpawnEggAetherMoa, name: 'Aether Moa Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SpawnEggSkyRay]: { id: BlockId.SpawnEggSkyRay, name: 'Sky Ray Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SpawnEggPhoenix]: { id: BlockId.SpawnEggPhoenix, name: 'Aether Phoenix Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SculkSensor]: { id: BlockId.SculkSensor, name: 'Sculk Sensor', solid: false, transparent: true, liquid: false, crossPlant: true, lightLevel: 10, category: 'fantasy' },
+  [BlockId.SculkShrieker]: { id: BlockId.SculkShrieker, name: 'Sculk Shrieker', solid: false, transparent: true, liquid: false, crossPlant: true, lightLevel: 11, category: 'fantasy' },
+  [BlockId.SculkCatalyst]: { id: BlockId.SculkCatalyst, name: 'Sculk Catalyst', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 12, category: 'fantasy' },
+  [BlockId.ReinforcedDeepslate]: { id: BlockId.ReinforcedDeepslate, name: 'Reinforced Deepslate', solid: true, transparent: false, liquid: false, crossPlant: false, lightLevel: 2, category: 'building' },
+  [BlockId.SculkTendril]: { id: BlockId.SculkTendril, name: 'Sculk Tendril', solid: false, transparent: true, liquid: false, crossPlant: true, lightLevel: 9, category: 'fantasy' },
+  [BlockId.SpawnEggSculkLurker]: { id: BlockId.SpawnEggSculkLurker, name: 'Sculk Lurker Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
+  [BlockId.SpawnEggSculkTitan]: { id: BlockId.SpawnEggSculkTitan, name: 'Sculk Titan Egg', solid: false, transparent: true, liquid: false, crossPlant: false, lightLevel: 0, category: 'spawn_egg' },
 };
 
 export const PLACEABLE_BLOCKS: BlockType[] = [
@@ -358,7 +452,12 @@ export const PLACEABLE_BLOCKS: BlockType[] = [
   BlockId.Dirt,
   BlockId.Stone,
   BlockId.Deepslate,
+  BlockId.ReinforcedDeepslate,
   BlockId.Sculk,
+  BlockId.SculkCatalyst,
+  BlockId.SculkSensor,
+  BlockId.SculkShrieker,
+  BlockId.SculkTendril,
   BlockId.MossyStone,
   BlockId.Cobblestone,
   BlockId.Sand,
@@ -413,10 +512,35 @@ export const PLACEABLE_BLOCKS: BlockType[] = [
   BlockId.CoralFanOrange,
   BlockId.SeaPickle,
   BlockId.AmethystCrystal,
+  BlockId.CaveCrystal,
   BlockId.GlowMushroom,
   BlockId.MysticLeaves,
   BlockId.FairyLantern,
   BlockId.Water,
+  BlockId.AetherGrass,
+  BlockId.AetherStone,
+  BlockId.CloudBlock,
+  BlockId.SpawnEggCarp,
+  BlockId.SpawnEggShark,
+  BlockId.SpawnEggDolphin,
+  BlockId.SpawnEggTurtle,
+  BlockId.SpawnEggFrog,
+  BlockId.SpawnEggWolf,
+  BlockId.SpawnEggCow,
+  BlockId.SpawnEggPig,
+  BlockId.SpawnEggSheep,
+  BlockId.SpawnEggDino,
+  BlockId.SpawnEggBird,
+  BlockId.SpawnEggWarden,
+  BlockId.SpawnEggStalker,
+  BlockId.SpawnEggSculkHound,
+  BlockId.SpawnEggSculkWraith,
+  BlockId.SpawnEggSculkBrute,
+  BlockId.SpawnEggSculkLurker,
+  BlockId.SpawnEggSculkTitan,
+  BlockId.SpawnEggAetherMoa,
+  BlockId.SpawnEggSkyRay,
+  BlockId.SpawnEggPhoenix,
 ];
 
 export const DEFAULT_HOTBAR: BlockType[] = [
@@ -428,7 +552,7 @@ export const DEFAULT_HOTBAR: BlockType[] = [
   BlockId.Glass,
   BlockId.BrainCoral,
   BlockId.Kelp,
-  BlockId.AmethystCrystal,
+  BlockId.SpawnEggCarp,
 ];
 
 export interface WorldConfig {
@@ -436,6 +560,7 @@ export interface WorldConfig {
   name: string;
   seed: number;
   gameMode: GameMode;
+  worldType?: WorldType;
   fantasyMode?: boolean;
   createdAt: number;
   isMultiplayer?: boolean;
@@ -448,6 +573,7 @@ export interface ServerInfo {
   motd: string;
   address: string;
   gameMode: GameMode;
+  worldType?: WorldType;
   seed: number;
   playersOnline: number;
   maxPlayers: number;

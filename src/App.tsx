@@ -30,6 +30,7 @@ const DEFAULT_WORLDS: WorldConfig[] = [
     name: 'Biome & Coral Survival',
     seed: 90412,
     gameMode: 'survival',
+    worldType: 'normal',
     fantasyMode: false,
     createdAt: Date.now() - 86400000,
   },
@@ -38,6 +39,7 @@ const DEFAULT_WORLDS: WorldConfig[] = [
     name: 'Fantasy Dragon Isles',
     seed: 55109,
     gameMode: 'creative',
+    worldType: 'normal',
     fantasyMode: true,
     createdAt: Date.now() - 43200000,
   },
@@ -137,6 +139,7 @@ export default function App() {
       name: 'Fantasy Realm',
       seed: 55109,
       gameMode: 'creative',
+      worldType: 'normal',
       fantasyMode: true,
       createdAt: Date.now(),
     });
@@ -150,6 +153,7 @@ export default function App() {
       name: srv.name,
       seed: srv.seed,
       gameMode: srv.gameMode,
+      worldType: srv.worldType || 'normal',
       fantasyMode: srv.fantasyMode ?? options.fantasyMode,
       createdAt: Date.now(),
       isMultiplayer: true,
@@ -165,6 +169,10 @@ export default function App() {
         server={activeServer}
         options={options}
         onUpdateOptions={setOptions}
+        onUpdateWorld={(updated) => {
+          setActiveWorld(updated);
+          setWorlds((prev) => prev.map((w) => (w.id === updated.id ? updated : w)));
+        }}
         onExit={() => {
           setActiveServer(null);
           setScreen('title');
@@ -295,6 +303,7 @@ export default function App() {
           worlds={worlds}
           onPlayWorld={handlePlayWorld}
           onCreateWorld={(w) => setWorlds((prev) => [w, ...prev])}
+          onUpdateWorld={(updated) => setWorlds((prev) => prev.map((w) => (w.id === updated.id ? updated : w)))}
           onDeleteWorld={(id) => setWorlds((prev) => prev.filter((w) => w.id !== id))}
           onOpenServers={() => setScreen('servers')}
           onClose={() => setScreen('title')}

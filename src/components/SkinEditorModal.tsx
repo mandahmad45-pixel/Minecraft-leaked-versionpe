@@ -40,17 +40,33 @@ const MORPHS: Array<{ id: MorphType; label: string }> = [
   { id: 'dolphin', label: 'Dolphin' },
   { id: 'octopus', label: 'Octopus' },
   { id: 'turtle', label: 'Sea Turtle' },
+  { id: 'carp', label: 'Carp' },
   { id: 'fish', label: 'Fish' },
+  { id: 'axolotl', label: 'Axolotl' },
   { id: 'crab', label: 'Crab' },
   { id: 'frog', label: 'Swamp Frog' },
+  { id: 'fox', label: 'Fox' },
   { id: 'wolf', label: 'Wolf' },
+  { id: 'panda', label: 'Panda' },
+  { id: 'polar_bear', label: 'Polar Bear' },
   { id: 'cow', label: 'Cow' },
   { id: 'pig', label: 'Pig' },
   { id: 'sheep', label: 'Sheep' },
   { id: 'penguin', label: 'Penguin' },
+  { id: 'bee', label: 'Bee' },
+  { id: 'skeleton', label: 'Skeleton' },
+  { id: 'enderman', label: 'Enderman' },
   { id: 'creeper', label: 'Creeper' },
   { id: 'golem', label: 'Iron Golem' },
   { id: 'warden', label: 'Warden' },
+  { id: 'stalker', label: 'Stalker' },
+  { id: 'sculk_hound', label: 'Sculk Hound' },
+  { id: 'sculk_wraith', label: 'Sculk Wraith' },
+  { id: 'sculk_brute', label: 'Sculk Brute' },
+  { id: 'sculk_lurker', label: 'Sculk Lurker' },
+  { id: 'sculk_titan', label: 'Sculk Titan' },
+  { id: 'aether_moa', label: 'Aether Moa' },
+  { id: 'sky_ray', label: 'Sky Ray' },
 ];
 
 const ARM_STYLES: Array<{ id: ArmStyle; label: string }> = [
@@ -128,11 +144,13 @@ export function SkinEditorModal({ skin, onChange, onClose }: SkinEditorModalProp
     scene.add(rig.group);
     avatarRef.current = rig;
 
+    const armPivot = new THREE.Group();
     const arm = createCustomArmGroup(skin);
-    arm.position.set(-0.36, 0.34, 0.48);
-    arm.visible = false;
-    scene.add(arm);
-    armPreviewRef.current = arm;
+    arm.position.set(-0.5365, 0.5909, 0.6356);
+    armPivot.add(arm);
+    armPivot.visible = false;
+    scene.add(armPivot);
+    armPreviewRef.current = armPivot;
 
     let disposed = false;
     let frameId = 0;
@@ -163,7 +181,7 @@ export function SkinEditorModal({ skin, onChange, onClose }: SkinEditorModalProp
       const isArm = previewModeRef.current === 'arm';
       if (cameraRef.current) {
         if (isArm) {
-          cameraRef.current.position.set(0.05, 0.05, 0.9);
+          cameraRef.current.position.set(0, 0, 1.05);
           cameraRef.current.lookAt(0, 0, 0);
         } else {
           cameraRef.current.position.set(0, 1.35, -3.5);
@@ -215,11 +233,13 @@ export function SkinEditorModal({ skin, onChange, onClose }: SkinEditorModalProp
     if (armPreviewRef.current) {
       scene.remove(armPreviewRef.current);
     }
+    const nextArmPivot = new THREE.Group();
     const nextArm = createCustomArmGroup(skin);
-    nextArm.position.set(-0.36, 0.34, 0.48);
-    nextArm.visible = previewMode === 'arm';
-    scene.add(nextArm);
-    armPreviewRef.current = nextArm;
+    nextArm.position.set(-0.5365, 0.5909, 0.6356);
+    nextArmPivot.add(nextArm);
+    nextArmPivot.visible = previewMode === 'arm';
+    scene.add(nextArmPivot);
+    armPreviewRef.current = nextArmPivot;
   }, [skin, previewMode]);
 
   const presetKeys = Object.keys(SKIN_PRESETS) as SkinPresetId[];
